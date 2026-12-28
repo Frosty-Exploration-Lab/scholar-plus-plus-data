@@ -11,7 +11,7 @@ function signed(bytes) {
 }
 const load = process.env.LOCAL_DATA;
 const checked = new Set();
-for (const file of ['channel.json','channel-previous.json']) {
+for (const file of ['channel.json','channel-previous.json','channel-v3.json']) {
   const header=signed(readFileSync(file));
   assert.match(header.tag,/^data-[0-9]{8}-[0-9]+$/);
   const raw=readFileSync('catalog/'+header.tag+'.json');
@@ -19,8 +19,11 @@ for (const file of ['channel.json','channel-previous.json']) {
   const feed=JSON.parse(raw);
   assert.equal(feed.sequence,header.sequence);
   assert.equal(feed.tag,header.tag);
+  const ids=['cs','medicine','journals'];
+  if(file==='channel-v3.json') ids.push('arxiv','chemistry','books','notices');
+  assert.deepEqual(feed.packs.map(p=>p.id).sort(),ids.sort());
   for(const p of feed.packs) {
-    assert.match(p.id,/^(cs|medicine|journals)$/);
+    assert.match(p.id,/^(cs|medicine|journals|arxiv|chemistry|books|notices)$/);
     assert.match(p.version,/^[0-9a-f]{16}$/);
     assert.match(p.tag,/^data-[0-9]{8}-[0-9]+$/);
     const name=p.tag+'/'+p.id+'-'+p.version+'.spp';

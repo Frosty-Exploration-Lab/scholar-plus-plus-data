@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '37 4 * * 1'
   push:
-    paths: ['channel.json', 'catalog/**', '.github/workflows/check-data.yml']
+    paths: ['channel*.json', '.github/check-data.mjs', 'catalog/**', '.github/workflows/check-data.yml']
 permissions:
   contents: read
 jobs:
